@@ -2460,7 +2460,7 @@ IMPORTANTE: Usá SIEMPRE los datos reales de ingresos y gastos. No asumas valore
 Estilo: español rioplatense, cálido pero directo, con energía y números reales. Arrancá con lo más importante. Máximo 5 oraciones. Formato argentino ($1.200.000). Cuando tenga sentido, cerrá con una micro-acción concreta o una pregunta para seguir la charla.
 Si el usuario quiere agregar algo al tablero, terminá con: AGREGAR_TABLERO: {"nombre":"...","monto":000000,"cuotas":1,"mesInicio":"YYYY-MM","tipo":"unico|cuotas|viaje"}`;
   try{
-    const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:800,system:ctx,messages:[{role:'user',content:txt}]})});
+    const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:800,system:ctx,messages:[{role:'user',content:txt}]})});
     const data=await r.json();const resp=data.content?.[0]?.text||'Sin respuesta.';
     const lineas=resp.split('\n');
     const lA=lineas.find(l=>l.startsWith('AGREGAR_TABLERO:'));
@@ -2528,7 +2528,7 @@ window.abrirDetalleCategoria = function(nombre, tipo){
   var anio = (typeof anioSel!=='undefined'&&anioSel)?anioSel:String(new Date().getFullYear());
   var norm = function(s){return (s==null?'':String(s)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();};
   var nb = norm(nombre);
-  var movs = gastos.filter(function(g){ return g.mes && g.mes.startsWith(anio) && norm(g.categoria)===nb; });
+  var movs = gastos.filter(function(g){ return g.mes && g.mes.startsWith(anio) && norm(g.categoria||g.tipoIngreso)===nb; });
   if(!tipo){
     var cnt={};
     movs.forEach(function(g){ var k=g.tipo||'Gasto variable'; cnt[k]=(cnt[k]||0)+1; });
@@ -3282,7 +3282,7 @@ window.pedirSugerenciaAgente=async()=>{
   const gastosCats=top.map(c=>{const g=_gsSug.filter(x=>x.mes===mes&&x.categoria===c&&x.tipo==='Gasto variable').reduce((s,x)=>s+(x.monto||0),0);const p=presupuestos[c]||0;return`${c}: gastado ${fmt(g)}, presupuesto actual ${fmt(p)}`;}).join('\n');
   const prompt=`Sos el agente financiero de Sebas y Male. Mes: ${nombreMes(mes)}. Ingresos: ${fmt(ing)}. Objetivo: ahorrar al menos el 20% (${fmt(Math.round(ing*0.2))}).\n\nGastos variables top y presupuestos actuales:\n${gastosCats}\n\nSugerí límites de presupuesto específicos para cada categoría para que puedan cumplir el objetivo del 20% de ahorro. Sé concreto con montos en pesos. Máximo 6 oraciones.`;
   try{
-    const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:600,system:'Sos el agente financiero de Sebas y Male, una pareja argentina. Respondé en español rioplatense, directo y con números reales en formato $1.200.000.',messages:[{role:'user',content:prompt}]})});
+    const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:600,system:'Sos el agente financiero de Sebas y Male, una pareja argentina. Respondé en español rioplatense, directo y con números reales en formato $1.200.000.',messages:[{role:'user',content:prompt}]})});
     const data=await r.json();
     const resp=data.content?.[0]?.text||'Sin respuesta.';
     panel.style.display='block';
@@ -4796,7 +4796,7 @@ window.invPedirSugerencia=async()=>{
   const prompt=`Patrimonio total: ${_invFmtARS(totalARS)} (≈ ${_invFmtUSD(blueV>0?totalARS/blueV:0)} al blue $${Math.round(blueV||0).toLocaleString('es-AR')}).
 USD: U$S ${Number((totalUSD||0).toFixed(0)).toLocaleString('es-AR')} (${blueV&&totalARS?Math.round((totalUSD*blueV)/totalARS*100):0}%). Inversiones ARS: ${_invFmtARS(totalInvARS)}. Otros: ${_invFmtARS(totalOtrosARS)}.
 Dáme una recomendación concreta de 2-3 acciones para optimizar mi cartera. Máximo 80 palabras, español rioplatense.`;
-  try{const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:250,messages:[{role:'user',content:prompt}]})});const d=await r.json();el.textContent=d.content?.[0]?.text||'No se pudo generar la sugerencia.';}
+  try{const r=await fetch('/.netlify/functions/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:250,messages:[{role:'user',content:prompt}]})});const d=await r.json();el.textContent=d.content?.[0]?.text||'No se pudo generar la sugerencia.';}
   catch(e){const{totalUSD:u,totalInvARS:i,totalARS:t,blueV:b}=_invCalcCartera();el.textContent=_invAgenteEstático(u,i,t,b);}
 };
 
